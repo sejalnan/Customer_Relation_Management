@@ -1,4 +1,5 @@
-package com.spring.crm.service;
+package com.spring.crm.service.Implementation;
+
 
 import com.spring.crm.model.User;
 import com.spring.crm.repository.UserRepository;
@@ -9,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+
 
 @Service
 public class CustomUserDetailServices implements UserDetailsService {
@@ -21,18 +24,21 @@ public class CustomUserDetailServices implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
         System.out.println(username);
-        return userRepository.findByUsername(username).orElseThrow(()-> new UsernameNotFoundException("user not found"));
+        return userRepository.findByUsername(username).
+                orElseThrow(()-> new UsernameNotFoundException("user not found"));
     }
 
 
     public String registerUser(User user){
-        User user1 = new User();
-        user1.setUsername(user.getUsername());
-        user1.setPassword(encoder.encode(user.getPassword()));
-        userRepository.save(user1);
+
+        user.setUsername(user.getUsername());
+        user.setPassword(encoder.encode(user.getPassword()));
+        userRepository.save(user);
         return "User Registered Successfully";
 
     }
+
+
 
 
 }

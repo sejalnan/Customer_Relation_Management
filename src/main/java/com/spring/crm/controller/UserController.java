@@ -1,11 +1,12 @@
 package com.spring.crm.controller;
 
+
 import com.spring.crm.model.User;
-import com.spring.crm.service.CustomUserDetailServices;
+import com.spring.crm.service.Implementation.CustomUserDetailServices;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/")
 public class UserController {
 
     private final CustomUserDetailServices services;
@@ -20,11 +21,18 @@ public class UserController {
 
     }
 
+    @GetMapping("/public/about")
+    public String about(){
+        return "This is about Page";
 
-    @PostMapping("/registerUser")
+    }
+
+    @PostMapping("/register")
     public  String addUser(@RequestBody User user ){
         return services.registerUser(user);
     }
+
+
 
 
 }
