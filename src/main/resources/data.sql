@@ -1,2 +1,2 @@
 INSERT INTO users(username,password)values
-    ('sejal','$2a$12$6pp.jFrxs.ECa5hVuVMkReiotikPFFE8rBM8irEvWDR0ftXl3Rv0y');
+    ('sejal','$2a$12$3IN9CFqnnbrZhUh/Gk4aH.hVvD.F7WNz/rb4DefS7Wx6I8lOhjUJ2');

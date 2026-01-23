@@ -18,8 +18,7 @@ import java.util.Set;
 @Data
 @Entity
 @Table(name="employees")
-@Getter
-@Setter
+
 @NoArgsConstructor
 public class Employee {
 
@@ -65,5 +64,9 @@ public class Employee {
             inverseJoinColumns = @JoinColumn(name = "project_id")
     )
     private Set<Project> projectSet = new HashSet<>();
+
+    public <E> List<E> getProjects() {
+        return List.of();
+    }
 }
 

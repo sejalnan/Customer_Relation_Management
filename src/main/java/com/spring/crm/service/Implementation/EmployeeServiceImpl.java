@@ -1,53 +1,123 @@
 package com.spring.crm.service.Implementation;
 
+import com.spring.crm.DTO.EmployeeReqDTO;
+import com.spring.crm.enums.Role;
 import com.spring.crm.model.Department;
 import com.spring.crm.model.Employee;
+import com.spring.crm.model.Project;
 import com.spring.crm.model.User;
 import com.spring.crm.repository.DepartmentRepository;
 import com.spring.crm.repository.EmployeeRepository;
+import com.spring.crm.repository.ProjectRepository;
 import com.spring.crm.repository.UserRepository;
 import com.spring.crm.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
-    private EmployeeRepository  employeeRepository;
-    private UserRepository userRepository;
+
+    @Autowired
+    private EmployeeRepository employeeRepository;
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
+    @Autowired
     private DepartmentRepository departmentRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
-    public Employee createEmployee(Employee employee) {
+    public boolean existByEmail(Employee employee) {
+        return employeeRepository.existsByEmail(employee.getEmail());
+    }
 
-        Employee e1=new Employee();
-        employee.setEmpName(e1.getEmpName());
-        employee.setEmail(e1.getEmail());
-        employee.setPhone(e1.getPhone());
-        employee.setDesignation(e1.getDesignation());
-        employee.setEmployeeStatus(e1.getEmployeeStatus());
-        employee.setJoiningDate(e1.getJoiningDate());
-        employee.setSalary(e1.getSalary());
-        employee.setManager(e1);
-        employeeRepository.save(e1);
+    @Override
+    public Employee createEmployee(EmployeeReqDTO employeeDetails) {
 
-        User user=new User();
-        user.setUsername(user.getUsername());
-        user.setPassword(user.getPassword());
+        if (employeeRepository.existsByEmail(employeeDetails.getEmail())) {
+            throw new RuntimeException("Employee already exists with this email");
+        }
+
+        User user = new User();
+        user.setUsername(employeeDetails.getEmail());
+        user.setPassword(passwordEncoder.encode("default123"));
+        user.setRole(Role.EMPLOYEE);
         userRepository.save(user);
+
+        Employee employee = new Employee();
+        employee.setEmpName(employeeDetails.getEmpName());
+        employee.setEmail(employeeDetails.getEmail());
+        employee.setPhone(employeeDetails.getPhone());
+        employee.setDesignation(employeeDetails.getDesignation());
+        employee.setSalary(employeeDetails.getSalary());
+        employee.setJoiningDate(employeeDetails.getJoiningDate());
+        employee.setEmployeeStatus(employeeDetails.getEmployeeStatus());
         employee.setUser(user);
 
-        Department department=new Department();
-        department.setDeptName(department.getDeptName());
-        department.setDescription(department.getDescription());
-        department.setCreatedAt(department.getCreatedAt());
-        department.setCreatedBy(department.getCreatedBy());
-        departmentRepository.save(department);
-        employee.setDepartment(department);
+        return employeeRepository.save(employee);
+    }
 
-        return employee;
+    @Override
+    public List<Employee> getAllEmployee() {
+        return employeeRepository.findAll();
+    }
 
+    @Override
+    public Optional<Employee> getEmployeeById(long id) {
+        return employeeRepository.findById(id);
+    }
 
+    @Override
+    public String deleteEmployeeById(long id) {
+        employeeRepository.deleteById(id);
+        return "Employee Removed From Database";
     }
 
 
+    @Override
+    public String assignProject(long empId, long projectId, boolean isManager) {
 
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found"));
+
+        employee.getProjects().add(project);
+        project.getEmployeeSet().add(employee);
+
+        if (isManager) {
+            project.setManager(employee);
+        }
+
+        employeeRepository.save(employee);
+        projectRepository.save(project);
+
+        return "Project assigned to employee successfully";
+    }
+
+    @Override
+    public String assignDepartment(long empId, long deptId) {
+
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        Department department = departmentRepository.findById(deptId)
+                .orElseThrow(() -> new RuntimeException("Department not found"));
+
+        employee.setDepartment(department);
+        employeeRepository.save(employee);
+
+        return "Department assigned to employee successfully";
+    }
 }

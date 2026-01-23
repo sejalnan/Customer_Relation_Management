@@ -1,8 +1,9 @@
 package com.spring.crm.controller;
 
-
 import com.spring.crm.model.User;
 import com.spring.crm.service.Implementation.CustomUserDetailServices;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,24 +16,27 @@ public class UserController {
         this.services = services;
     }
 
-    @GetMapping()
-    public String userSecurity(){
+    @GetMapping
+    public String userSecurity() {
         return "User Logged In Successfully";
-
     }
 
-    @GetMapping("/public/about")
-    public String about(){
-        return "This is about Page";
+    @PreAuthorize("hasAnyRole('EMPLOYEE','ADMIN')")
 
+    @GetMapping("/employee/about")
+    public String about() {
+        return "This is about Page";
+    }
+
+
+    @GetMapping("/admin")
+    public ResponseEntity<String> login() {
+        return ResponseEntity.ok("login done");
     }
 
     @PostMapping("/register")
-    public  String addUser(@RequestBody User user ){
+    public String addUser(@RequestBody User user) {
         return services.registerUser(user);
     }
-
-
-
-
 }
+
