@@ -1,5 +1,7 @@
 
 
+
+
 export const loginBasicAuth = (username, password) => {
   const authHeader = "Basic " + btoa(username + ":" + password);
   localStorage.setItem("auth", authHeader);

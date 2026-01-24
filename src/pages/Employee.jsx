@@ -23,7 +23,9 @@ const Employee = () => {
     <div>
       <h1>Employee </h1>
 
-      <button onClick={() => navigate("/addemployee")}>Add Employee</button>
+      <button onClick={() => navigate("employees/addemployee")}>
+        Add Employee
+      </button>
     </div>
   );
 };
